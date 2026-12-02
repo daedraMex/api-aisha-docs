@@ -1,0 +1,24 @@
+info:
+  name: 2. Canal creado fuera del wizard
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/channels/{{externalChannelId}}/edit/"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "409"
+    - expression: res.body.error.code
+      operator: eq
+      value: CHANNEL.NOT_EDITABLE
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

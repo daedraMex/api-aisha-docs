@@ -19,7 +19,7 @@ request:
     - name: base_url
       value: http://localhost:8011
     - name: channel_id
-      value: 3947c4aa-dee8-4fa3-beb5-8382eb2e8e20
+      value: 13e93b14-381f-4db9-a154-99eccd822f03
     - name: message_id
       value: "139231"
     - name: user_id

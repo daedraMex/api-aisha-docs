@@ -1,0 +1,32 @@
+info:
+  name: 1. Marcar canal del wizard (SUCCESS)
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users/{{userId}}/channels/{{wizardChannelId}}/favorite/"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("queda como favorito", () => {
+          const body = res.getBody();
+          expect(body.id).to.equal(bru.getEnvVar("wizardChannelId"));
+          expect(body.status).to.equal("SUCCESS");
+          expect(body.is_favorite).to.equal(true);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+
+docs: "Es un toggle: si el canal ya era favorito, esta llamada lo desmarca. Corre la carpeta en orden desde un estado sin favoritos."

@@ -1,0 +1,32 @@
+info:
+  name: 2. Marcar canal creado en Mirth
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users/{{userId}}/channels/{{externalChannelId}}/favorite/"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("canal sin fila del wizard queda como favorito", () => {
+          const body = res.getBody();
+          expect(body.id).to.equal(bru.getEnvVar("externalChannelId"));
+          expect(body.channel_name).to.equal("Abbott-CDS");
+          expect(body.status).to.equal(null);
+          expect(body.last_json_progress).to.equal(null);
+          expect(body.is_favorite).to.equal(true);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

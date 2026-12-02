@@ -1,0 +1,36 @@
+info:
+  name: 1. Estado de edicion de canal del wizard
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/channels/{{wizardChannelId}}/edit/"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("formato del payload de creacion mas revision y pruning", () => {
+          const body = res.getBody();
+          expect(body).to.have.all.keys(
+            "id", "revision", "status", "name", "description", "initial_state", "metaDataColumn",
+            "source", "destinations", "prune_metadata_days", "prune_content_days", "archive_enabled",
+            "script_type", "script_content"
+          );
+          expect(body.id).to.equal(bru.getEnvVar("wizardChannelId"));
+          expect(body.revision).to.be.a("number");
+          expect(body.source).to.be.an("array");
+          expect(body.destinations).to.be.an("array");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

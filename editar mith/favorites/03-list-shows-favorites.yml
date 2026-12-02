@@ -1,0 +1,30 @@
+info:
+  name: 3. La lista muestra los favoritos
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/channels/"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("los dos canales marcados salen como favoritos", () => {
+          const data = res.getBody().data;
+          const byId = Object.fromEntries(data.map((c) => [c.channel_id, c]));
+          expect(byId[bru.getEnvVar("wizardChannelId")].is_favorite).to.equal(true);
+          expect(byId[bru.getEnvVar("externalChannelId")].is_favorite).to.equal(true);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

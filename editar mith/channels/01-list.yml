@@ -1,0 +1,45 @@
+info:
+  name: 1. Lista sin borradores (contrato actual)
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/channels/"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("solo total y data", () => {
+          expect(Object.keys(res.getBody()).sort()).to.eql(["data", "total"]);
+        });
+        test("cada canal trae los campos nuevos", () => {
+          const body = res.getBody();
+          expect(body.total).to.equal(body.data.length);
+          body.data.forEach((c) => {
+            expect(c).to.include.keys("channel_id", "name", "status", "origin", "owner_id", "is_favorite", "editable");
+            expect(["wizard", "external"]).to.include(c.origin);
+            expect(c.editable).to.equal(c.origin === "wizard");
+          });
+        });
+        test("canal del wizard y canal externo", () => {
+          const data = res.getBody().data;
+          const wizard = data.find((c) => c.channel_id === bru.getEnvVar("wizardChannelId"));
+          const external = data.find((c) => c.channel_id === bru.getEnvVar("externalChannelId"));
+          expect(wizard.origin).to.equal("wizard");
+          expect(wizard.owner_id).to.be.a("string");
+          expect(external.origin).to.equal("external");
+          expect(external.owner_id).to.equal(null);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -1,0 +1,27 @@
+info:
+  name: 5. Desmarcar canal del wizard (limpieza)
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users/{{userId}}/channels/{{wizardChannelId}}/favorite/"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deja de ser favorito", () => {
+          expect(res.getBody().is_favorite).to.equal(false);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

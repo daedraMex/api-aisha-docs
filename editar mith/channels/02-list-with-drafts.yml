@@ -1,0 +1,47 @@
+info:
+  name: 2. Lista con borradores
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{baseUrl}}/channels/?include_drafts=true"
+  params:
+    - name: include_drafts
+      value: "true"
+      type: query
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("trae drafts_total y drafts", () => {
+          const body = res.getBody();
+          expect(body.drafts_total).to.equal(body.drafts.length);
+          body.drafts.forEach((d) => {
+            expect(d).to.have.all.keys(
+              "id", "name", "wizard_status", "description", "owner_id", "is_favorite",
+              "source", "destinations", "created_at", "updated_at"
+            );
+          });
+        });
+        test("ningun borrador esta en data", () => {
+          const body = res.getBody();
+          const ids = new Set(body.data.map((c) => c.channel_id));
+          body.drafts.forEach((d) => expect(ids.has(d.id)).to.equal(false));
+        });
+        test("incluye el borrador de prueba", () => {
+          const draft = res.getBody().drafts.find((d) => d.id === bru.getEnvVar("draftChannelId"));
+          expect(draft.wizard_status).to.equal("INCOMPLETE");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

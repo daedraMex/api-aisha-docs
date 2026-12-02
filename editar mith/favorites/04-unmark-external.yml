@@ -1,0 +1,27 @@
+info:
+  name: 4. Desmarcar canal creado en Mirth
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users/{{userId}}/channels/{{externalChannelId}}/favorite/"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("deja de ser favorito", () => {
+          expect(res.getBody().is_favorite).to.equal(false);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
